@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: spring-kafka-demo
+  main:
+    banner-mode: off
+  threads:
+    virtual:
+      enabled: true
+  web:
+    error:
+      include-message: always
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      client-id: ${spring.application.name}
+      enable-idempotence: true
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        linger.ms: 5
+        spring.json.add.type.headers: false
+    # Configurations for ConsumerFactory
+    consumer:
+      # Configure group ID only if not using standalone consumer (with empty string group ID)
+      # else the empty group ID will be overwritten by the config.
+      # group-id: my-service
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+      properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+    # Configurations for KafkaListenerContainerFactory
+    listener:
+      ack-mode: manual_immediate
+      observation-enabled: true # for observability
+
+server:
+  port: "8080"
+  servlet:
+    context-path: /api
+
+#logging.level:
+#  com.example.kafka.service: DEBUG
+#  org:
+#    springframework.kafka:
+#      listener: DEBUG
+#    apache.kafka.clients:
+#      producer: DEBUG
+#      consumer: INFO
+
+topic:
+  broadcast:
+    name: prod.app.message.greeting.v1
