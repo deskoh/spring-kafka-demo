@@ -13,7 +13,7 @@ spring:
     bootstrap-servers: localhost:9092
     producer:
       client-id: ${spring.application.name}
-      enable-idempotence: true
+      enable.idempotence: true
       acks: all
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
@@ -53,3 +53,12 @@ server:
 topic:
   broadcast:
     name: prod.app.message.greeting.v1
+
+app:
+  # Consumer that polls on the caller's thread (see PollingConsumerService)
+  polling-consumer:
+    topic: ${topic.broadcast.name}
+    group-id: polling-consumer
+    # poll-timeout: 1s          # wait for records once partitions are assigned
+    # assignment-timeout: 10s   # wait for the group join / partition assignment
+    # max-poll-records: 10      # records processed (and acked) per call

@@ -40,7 +40,8 @@ docker compose up -d       # Kafka 4.0.0 KRaft broker on localhost:9092, 3 defau
 - `controller/ProduceController` — `POST /api/produce?topic=<t>` (JSON map, plain
   text, `/greeting`, `/farewell`).
 - `controller/ConsumeController` — `PUT /api/consume/start|stop` toggles the
-  manually-controlled `default` listener.
+  manually-controlled `default` listener; `POST /api/consume/poll[?groupId=]`
+  runs one `PollingConsumerService` poll on the request thread.
 - `service/Producer` — thin `KafkaTemplate` wrapper.
 - `service/Consumer` — multiple `@KafkaListener`s showing manual ack, filtering,
   a custom container factory, and `determineType` for type resolution by topic.
@@ -48,6 +49,11 @@ docker compose up -d       # Kafka 4.0.0 KRaft broker on localhost:9092, 3 defau
   methods dispatched by payload type; also a `ParseStringDeserializer` parser.
 - `config/KafkaConfig` — `NewTopic` bean, `DefaultErrorHandler` + DLT recoverer,
   custom `ConcurrentKafkaListenerContainerFactory` beans.
+- `service/PollingConsumerService` — polls `app.polling-consumer.topic` on the
+  caller's thread (no listener container), exposes headers via
+  `model/ReceivedMessage`, and `commitSync`s each record after the handler
+  returns. One consumer per call (`KafkaConsumer` isn't thread-safe). Config:
+  `config/PollingConsumerProperties` (`app.polling-consumer.*`).
 - `model/Greeting`, `model/Farewell` — DTOs.
 
 ## Conventions
